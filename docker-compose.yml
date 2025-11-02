@@ -1,0 +1,237 @@
+version: "3.8"
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:latest
+    container_name: healthcare_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: healthcare
+    ports:
+      - "5431:5432"
+    networks:
+      - healthcare_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d healthcare"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Kafka Dependencies
+  kafka:
+    image: bitnami/kafka
+    container_name: kafka
+    ports:
+      - "9092:9092"   # External client connections
+    environment:
+      # Node ID for this broker
+      - KAFKA_CFG_NODE_ID=1
+
+      # This broker is both controller + broker
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+
+      # Listeners setup
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+
+      # Controller quorum voters (node@host:port)
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@localhost:9093
+
+      # Allow PLAINTEXT (no TLS)
+      - ALLOW_PLAINTEXT_LISTENER=yes
+
+    volumes:
+      - kafka_data:/bitnami/kafka
+    networks:
+      - healthcare_net
+
+  # Microservices
+  appointment-service:
+    build: ./appointment-service
+    container_name: appointment-service
+    image: healthcare/appointment-service:latest
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_APPLICATION_NAME=appointment-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  billing-service:
+    build: ./billing-service
+    container_name: billing-service
+    image: healthcare/billing-service:latest
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_APPLICATION_NAME=billing-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  config-service:
+    build: ./config-service
+    container_name: config-service
+    image: healthcare/config-service:latest
+    ports:
+      - "8088:8088"
+    environment:
+      - SPRING_APPLICATION_NAME=config-service
+    networks:
+      - healthcare_net
+    restart: always
+
+  consultation-service:
+    build: ./consultation-service
+    container_name: consultation-service
+    image: healthcare/consultation-service:latest
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_APPLICATION_NAME=consultation-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  discovery-service:
+    build: ./discovery-service
+    container_name: discovery-service
+    image: healthcare/discovery-service:latest
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_APPLICATION_NAME=discovery-service
+    networks:
+      - healthcare_net
+
+  doctor-service:
+    build: ./doctor-service
+    container_name: doctor-service
+    image: healthcare/doctor-service:latest
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_APPLICATION_NAME=doctor-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-service
+    image: healthcare/gateway-service:latest
+    ports:
+      - "8086:8086"
+    environment:
+      - SPRING_APPLICATION_NAME=gateway-service
+    networks:
+      - healthcare_net
+
+  insurance-claim-service:
+    build: ./insurance-claim-service
+    container_name: insurance-claim-service
+    image: healthcare/insurance-claim-service:latest
+    ports:
+      - "8087:8087"
+    environment:
+      - SPRING_APPLICATION_NAME=insurance-claim-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  medical-record-service:
+    build: ./medical-record-service
+    container_name: medical-record-service
+    image: healthcare/medical-record-service:latest
+    ports:
+      - "8092:8092"
+    environment:
+      - SPRING_APPLICATION_NAME=medical-record-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  patient-service:
+    build: ./patient-service
+    container_name: patient-service
+    image: healthcare/patient-service:latest
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_APPLICATION_NAME=patient-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  pharmacy-service:
+    build: ./pharmacy-service
+    container_name: pharmacy-service
+    image: healthcare/pharmacy-service:latest
+    ports:
+      - "8090:8090"
+    environment:
+      - SPRING_APPLICATION_NAME=pharmacy-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - postgres
+    networks:
+      - healthcare_net
+
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    image: healthcare/user-service:latest
+    ports:
+      - "8091:8091"
+    environment:
+      - SPRING_APPLICATION_NAME=user-service
+      - SPRING_CONFIG_IMPORT=configserver:http://config-service:8088
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-DLOG_PATH=/logs
+    depends_on:
+      - config-service
+      - postgres
+      - kafka
+    networks:
+      - healthcare_net
+
+networks:
+  healthcare_net:
+    driver: bridge
+volumes:
+  kafka_data: {}

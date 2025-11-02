@@ -1,0 +1,36 @@
+package com.healthcare.doctor_service.enums;
+
+public enum Location {
+	
+	MUMBAI,
+    DELHI,
+    BANGALORE,
+    HYDERABAD,
+    CHENNAI,
+    KOLKATA,
+    PUNE,
+    AHMEDABAD,
+    JAIPUR,
+    SURAT,
+    LUCKNOW,
+    KANPUR,
+    NAGPUR,
+    PATNA,
+    INDORE,
+    THANE,
+    BHOPAL,
+    VISAKHAPATNAM,
+    PIMPRI,
+    VADODARA,
+    GHAZIABAD,
+    LUDHIANA,
+    AGRA,
+    NASHIK,
+    FARIDABAD,
+    MEERUT,
+    RAJKOT,
+    VARANASI,
+    SRINAGAR,
+    AURANGABAD,
+    DHANBAD;
+}

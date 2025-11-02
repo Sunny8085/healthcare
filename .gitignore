@@ -1,0 +1,35 @@
+# Ignore the .metadata directory (STS workspace metadata)
+.metadata/
+.notes.txt/
+# Ignore the config-file directory
+config-file/
+
+# Ignore log file
+
+.user-service/logs/
+.appointment-service/logs/
+.billing-service/logs/
+.config-service/logs/
+.consultation-service/logs/
+.discovery-service/logs/
+.doctor-service/logs/
+.gateway-service/logs/
+.insurance-claim-service/logs/
+.medical-record-service/logs/
+.patient-service/logs/
+.pharmacy-service/logs/
+.healthcare-config/healthcare-config/
+
+.user-service/${LOG_PATH}/
+.appointment-service/${LOG_PATH}/
+.billing-service/${LOG_PATH}/
+.config-service/${LOG_PATH}/
+.consultation-service/${LOG_PATH}/
+.discovery-service/${LOG_PATH}/
+.doctor-service/${LOG_PATH}/
+.gateway-service/${LOG_PATH}/
+.insurance-claim-service/${LOG_PATH}/
+.medical-record-service/${LOG_PATH}/
+.patient-service/${LOG_PATH}/
+.pharmacy-service/${LOG_PATH}/
+

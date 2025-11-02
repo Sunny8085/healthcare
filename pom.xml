@@ -1,0 +1,25 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.healthcare</groupId>
+    <artifactId>healthcare</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>appointment-service</module>
+        <module>billing-service</module>
+        <module>config-service</module>
+	<module>consultation-service</module>
+	<module>discovery-service</module>
+	<module>doctor-service</module>
+	<module>gateway-service</module>
+	<module>insurance-claim-service</module>
+	<module>medical-record-service</module>
+	<module>patient-service</module>
+	<module>pharmacy-service</module>
+	<module>user-service</module>
+    </modules>
+</project>

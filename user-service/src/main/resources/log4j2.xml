@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+	
+	<Properties>
+	    <!-- use Spring property if available -->
+	    <Property name="APP_NAME">user-service</Property>
+	    <Property name="LOG_PATH">/logs</Property>
+	</Properties>
+
+    <Appenders>
+    	<!-- string logs on Console  -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} %style{%level}{red} %style{%logger{36}}{cyan} - %msg%n%throwable"/>
+        </Console>
+        
+        <!-- string logs in file  -->
+        <File name="File" fileName="${LOG_PATH}/${APP_NAME}.log">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %msg%n%throwable"/>
+        </File>
+        
+         <!-- Send JSON logs directly to Logstash -->
+        <Socket name="Logstash" host="localhost" port="5000" protocol="tcp">
+            <JsonLayout complete="false" compact="true" eventEol="true"/>
+        </Socket>
+    </Appenders>
+    
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+            <AppenderRef ref="Logstash"/>
+        </Root>
+        
+        <Logger name="com.example" level="debug" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+            <AppenderRef ref="Logstash"/>
+        </Logger>
+    </Loggers>
+    
+</Configuration>
